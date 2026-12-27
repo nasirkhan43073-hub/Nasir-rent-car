@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ناصر رینٹ اے کار | Nasir Rent A Car</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #eab308;
+      --accent-dark: #ca8a04;
+      --green: #22c55e;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Nastaliq Urdu", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #111827, #1e293b);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .wrap { max-width: 1050px; margin: 0 auto; }
+    .brand { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand h1 { margin: 0; font-size: 1.4rem; color: var(--accent); }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin: 18px 0;
+    }
+    input, select, button, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+    button:hover { background: var(--accent-dark); }
+    .btn-wa { background: var(--green); color: #052e16; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(234, 179, 8, 0.15);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      margin-left: 6px;
+    }
+    .price { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 22px;
+    }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
+    }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      max-width: 440px; width: 100%; padding: 18px;
+    }
+    .modal h3 { margin-top: 0; color: var(--accent); }
+    .actions { display: flex; gap: 8px; margin-top: 12px; }
+    .btn-secondary { background: #334155; color: var(--text); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap brand">
+      <div>
+        <h1>ناصر رینٹ اے کار</h1>
+        <p>صاف ستھری گاڑیاں، شفاف کرایہ اور بروقت سروس</p>
+      </div>
+      <div style="min-width:210px;">
+        <input id="waNumber" type="text" placeholder="واٹس ایپ نمبر (مثلاً 923001234567)" />
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="controls">
+      <select id="cityFilter">
+        <option value="all">تمام شہر</option>
+        <option value="لاہور">لاہور</option>
+        <option value="اسلام آباد">اسلام آباد</option>
+        <option value="کراچی">کراچی</option>
+        <option value="راولپنڈی">راولپنڈی</option>
+      </select>
+      <select id="gearFilter">
+        <option value="all">تمام ٹرانسمیشن</option>
+        <option value="آٹومیٹک">آٹومیٹک</option>
+        <option value="مینوئل">مینوئل</option>
+      </select>
+      <input id="searchInput" type="text" placeholder="گاڑی تلاش کریں (مثلاً کرولا، یارس)" />
+    </section>
+
+    <section id="carsGrid" class="grid"></section>
+
+    <section class="panel">
+      <h2 style="margin-top:0; font-size:1.15rem;">+ نئی گاڑی شامل کریں</h2>
+      <div class="row">
+        <input id="newName" type="text" placeholder="گاڑی کا نام (مثلاً ٹویوٹا یارس 2024)" />
+        <select id="newCity">
+          <option value="لاہور">لاہور</option>
+          <option value="اسلام آباد">اسلام آباد</option>
+          <option value="کراچی">کراچی</option>
+          <option value="راولپنڈی">راولپنڈی</option>
+        </select>
+        <select id="newGear">
+          <option value="آٹومیٹک">آٹومیٹک</option>
+          <option value="مینوئل">مینوئل</option>
+        </select>
+        <input id="newRate" type="number" placeholder="روزانہ کرایہ (PKR)" />
+        <button onclick="addCar()">گاڑی شامل کریں</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="bookingModal" class="modal-bg">
+    <div class="modal">
+      <h3 id="modalTitle">بکنگ کریں</h3>
+      <p id="modalInfo" class="muted"></p>
+      <div style="display:grid; gap:10px;">
+        <input id="customerName" type="text" placeholder="آپ کا نام" />
+        <input id="daysCount" type="number" min="1" value="1" oninput="calcTotal()" placeholder="دنوں کی تعداد" />
+        <label style="display:flex; gap:8px; align-items:center; font-size:0.95rem;">
+          <input id="withDriver" type="checkbox" style="width:auto;" onchange="calcTotal()" />
+          ڈرائیور کے ساتھ (+2,500 روپے فی دن)
+        </label>
+        <div id="totalBox" class="price">کل کرایہ: 0 روپے</div>
+      </div>
+      <div class="actions">
+        <button class="btn-wa" onclick="sendWhatsApp()">واٹس ایپ پر بک کریں</button>
+        <button class="btn-secondary" onclick="closeModal()">بند کریں</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const defaultCars = [
+      { id: 1, name: "ٹویوٹا کرولا Altis 1.6", city: "لاہور", gear: "آٹومیٹک", rate: 6500, fuel: "13-15 km/L" },
+      { id: 2, name: "ہنڈا سٹی 1.5", city: "اسلام آباد", gear: "آٹومیٹک", rate: 7000, fuel: "14-16 km/L" },
+      { id: 3, name: "سوزوکی آلٹو AGS", city: "کراچی", gear: "آٹومیٹک", rate: 3800, fuel: "18-22 km/L" },
+      { id: 4, name: "ہنڈا BR-V (7 سیٹر)", city: "راولپنڈی", gear: "مینوئل", rate: 7500, fuel: "12-14 km/L" }
+    ];
+
+    let cars = JSON.parse(localStorage.getItem("nasir_cars") || "null") || defaultCars;
+    let selectedCar = null;
+
+    const waInput = document.getElementById("waNumber");
+    waInput.value = localStorage.getItem("nasir_wa") || "923001234567";
+    waInput.addEventListener("input", () => localStorage.setItem("nasir_wa", waInput.value.trim()));
+
+    function saveCars() {
+      localStorage.setItem("nasir_cars", JSON.stringify(cars));
+    }
+
+    function renderCars() {
+      const city = document.getElementById("cityFilter").value;
+      const gear = document.getElementById("gearFilter").value;
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const grid = document.getElementById("carsGrid");
+
+      const filtered = cars.filter(c =>
+        (city === "all" || c.city === city) &&
+        (gear === "all" || c.gear === gear) &&
+        (!q || c.name.toLowerCase().includes(q) || c.city.toLowerCase().includes(q))
+      );
+
+      if (!filtered.length) {
+        grid.innerHTML = '<p class="muted">اس فلٹر کے مطابق کوئی گاڑی نہیں ملی۔</p>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => `
+        <div class="card">
+          <div>
+            <div><span class="badge">${c.city}</span><span class="badge">${c.gear}</span></div>
+            <h3 style="margin:8px 0 4px;">${c.name}</h3>
+            <div class="muted">فیول ایوریج: ${c.fuel || "معیاری"}</div>
+          </div>
+          <div>
+            <div class="price">${Number(c.rate).toLocaleString()} روپے / دن</div>
+            <button style="margin-top:8px;" onclick="openModal(${c.id})">بکنگ کریں</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addCar() {
+      const name = document.getElementById("newName").value.trim();
+      const city = document.getElementById("newCity").value;
+      const gear = document.getElementById("newGear").value;
+      const rate = Number(document.getElementById("newRate").value);
+      if (!name || !rate) return alert("براہِ کرم گاڑی کا نام اور کرایہ لکھیں۔");
+      cars.unshift({ id: Date.now(), name, city, gear, rate, fuel: "معیاری" });
+      saveCars();
+      renderCars();
+      document.getElementById("newName").value = "";
+      document.getElementById("newRate").value = "";
+    }
+
+    function openModal(id) {
+      selectedCar = cars.find(c => c.id === id);
+      document.getElementById("modalTitle").textContent = `بکنگ: ${selectedCar.name}`;
+      document.getElementById("modalInfo").textContent = `شہر: ${selectedCar.city} | ٹرانسمیشن: ${selectedCar.gear}`;
+      document.getElementById("daysCount").value = 1;
+      document.getElementById("withDriver").checked = false;
+      calcTotal();
+      document.getElementById("bookingModal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("bookingModal").style.display = "none";
+    }
+
+    function calcTotal() {
+      if (!selectedCar) return 0;
+      const days = Math.max(1, Number(document.getElementById("daysCount").value) || 1);
+      const driverExtra = document.getElementById("withDriver").checked ? 2500 : 0;
+      const total = days * (Number(selectedCar.rate) + driverExtra);
+      document.getElementById("totalBox").textContent = `کل کرایہ: ${total.toLocaleString()} روپے`;
+      return total;
+    }
+
+    function sendWhatsApp() {
+      const phone = (waInput.value || "923001234567").replace(/\D/g, "");
+      const name = document.getElementById("customerName").value.trim() || "گاہک";
+      const days = Math.max(1, Number(document.getElementById("daysCount").value) || 1);
+      const driver = document.getElementById("withDriver").checked ? "ہاں" : "نہیں";
+      const total = calcTotal();
+      const msg = `السلام علیکم ناصر رینٹ اے کار،\nنام: ${name}\nگاڑی: ${selectedCar.name} (${selectedCar.city})\nدن: ${days}\nڈرائیور: ${driver}\nمتوقع کرایہ: ${total.toLocaleString()} روپے`;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    document.getElementById("cityFilter").addEventListener("change", renderCars);
+    document.getElementById("gearFilter").addEventListener("change", renderCars);
+    document.getElementById("searchInput").addEventListener("input", renderCars);
+    renderCars();
+  </script>
+</body>
+</html>
+Test.txt
