@@ -470,3 +470,22 @@
       document.getElementById("new-fuel").value = "";
       document.getElementById("new-rate").value = "";
     
+function bookCar(carName) {
+  const phoneInput = document.getElementById("owner-phone");
+  const phone = (phoneInput ? phoneInput.value : "923044516463").replace(/\D/g, "");
+  const nowText = new Date().toLocaleString("ur-PK");
+
+  const rName = document.getElementById("r-name");
+  const rCar = document.getElementById("r-car");
+  const rRate = document.getElementById("r-rate");
+  const rDate = document.getElementById("r-date");
+
+  if (rName) rName.textContent = "واٹس ایپ گاہک";
+  if (rCar) rCar.textContent = carName;
+  if (rRate) rRate.textContent = "واٹس ایپ پر طے";
+  if (rDate) rDate.textContent = nowText;
+
+  const msg = `السلام علیکم ناصر رینٹ اے کار، مجھے ${carName} کی بکنگ اور کرایے کی تفصیل چاہیے۔`;
+  const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+  window.location.href = url;
+}
