@@ -180,10 +180,10 @@
 
   <script>
     const defaultCars = [
-      { id: 1, name: "ٹویوٹا کرولا Altis 1.6", city: "لاہور", gear: "آٹومیٹک", rate: 6500, fuel: "13-15 km/L" },
-      { id: 2, name: "ہنڈا سٹی 1.5", city: "اسلام آباد", gear: "آٹومیٹک", rate: 7000, fuel: "14-16 km/L" },
-      { id: 3, name: "سوزوکی آلٹو AGS", city: "کراچی", gear: "آٹومیٹک", rate: 3800, fuel: "18-22 km/L" },
-      { id: 4, name: "ہنڈا BR-V (7 سیٹر)", city: "راولپنڈی", gear: "مینوئل", rate: 7500, fuel: "12-14 km/L" }
+      { id: 1, name: "ٹویوٹا کرولا Altis 1.6", city: "لاہور", gear: "آٹومیٹک", rate: , fuel: "13-15 km/L" },
+      { id: 2, name: "ہنڈا سٹی 1.5", city: "اسلام آباد", gear: "آٹومیٹک", rate: , fuel: "14-16 km/L" },
+      { id: 3, name: "سوزوکی آلٹو AGS", city: "کراچی", gear: "آٹومیٹک", rate: , fuel: "18-22 km/L" },
+      { id: 4, name: "ہنڈا BR-V (7 سیٹر)", city: "راولپنڈی", gear: "مینوئل", rate: , fuel: "12-14 km/L" }
     ];
 
     let cars = JSON.parse(localStorage.getItem("nasir_cars") || "null") || defaultCars;
@@ -273,13 +273,200 @@
       const total = calcTotal();
       const msg = `السلام علیکم ناصر رینٹ اے کار،\nنام: ${name}\nگاڑی: ${selectedCar.name} (${selectedCar.city})\nدن: ${days}\nڈرائیور: ${driver}\nمتوقع کرایہ: ${total.toLocaleString()} روپے`;
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+    } <!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ناصر رینٹ اے کار</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #eab308;
+      --accent-dark: #ca8a04;
+      --green: #22c55e;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .header, .card, .receipt-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    h1, h2, h3 { margin: 0 0 8px; }
+    .muted { color: var(--muted); font-size: 14px; }
+    input, select, button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 15px;
+      margin-top: 8px;
+    }
+    .btn-gold {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-gold:hover { background: var(--accent-dark); }
+    .btn-green {
+      background: var(--green);
+      color: #052e16;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .badge {
+      background: #1e293b;
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .rate-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 8px 0;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #receipt-box, #receipt-box * { visibility: visible; }
+      #receipt-box {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header no-print">
+      <h1>ناصر رینٹ اے کار</h1>
+      <div class="muted">صاف ستھری گاڑیاں، شفاف کرایہ اور بروقت سروس</div>
+      <label class="muted" for="owner-phone" style="display:block; margin-top:10px;">
+        اپنا واٹس ایپ نمبر (کنٹری کوڈ کے ساتھ، مثلاً 923001234567)
+      </label>
+      <input id="owner-phone" type="tel" value="923001234567" placeholder="923001234567" />
+    </div>
+
+    <div class="no-print">
+      <input id="search-input" type="text" placeholder="گاڑی تلاش کریں (مثلاً کرولا، یارس)" oninput="renderCars()" />
+    </div>
+
+    <div id="cars-list" class="no-print" style="margin-top:12px;"></div>
+
+    <div id="receipt-box" class="receipt-box">
+      <h3>ناصر رینٹ اے کار — بکنگ / پاس رسید</h3>
+      <p><strong>گاہک کا نام:</strong> <span id="r-name">---</span></p>
+      <p><strong>گاڑی:</strong> <span id="r-car">---</span></p>
+      <p><strong>مدت / کرایہ:</strong> <span id="r-rate">---</span></p>
+      <p><strong>تاریخ و وقت:</strong> <span id="r-date">---</span></p>
+      <button type="button" class="btn-green no-print" onclick="window.print()">
+        رسید / پاس پرنٹ کریں
+      </button>
+    </div>
+
+    <div class="card no-print">
+      <h2>+ نئی گاڑی شامل کریں (صرف اس براؤزر کے لیے)</h2>
+      <input id="new-name" type="text" placeholder="گاڑی کا نام (مثلاً ٹویوٹا یارس 2024)" />
+      <select id="new-city">
+        <option value="لاہور">لاہور</option>
+        <option value="اسلام آباد">اسلام آباد</option>
+        <option value="کراچی">کراچی</option>
+        <option value="پشاور">پشاور</option>
+      </select>
+      <select id="new-gear">
+        <option value="آٹومیٹک">آٹومیٹک</option>
+        <option value="مینول">مینول</option>
+      </select>
+      <input id="new-fuel" type="text" placeholder="فیول ایوریج (مثلاً 14-16 km/L)" />
+      <input id="new-rate" type="text" placeholder="کرایہ (خالی چھوڑیں تو واٹس ایپ پر طے ہوگا)" />
+      <button type="button" class="btn-gold" onclick="addCar()">گاڑی شامل کریں</button>
+    </div>
+  </div>
+
+  <script>
+    const defaultCars = [
+      {
+        name: "ٹویوٹا کرولا 1.6 Altis",
+        city: "لاہور",
+        gear: "آٹومیٹک",
+        fuel: "13-15 km/L",
+        rate: "کرایہ بذریعہ کال / واٹس ایپ"
+      }
+    ];
+
+    let cars = JSON.parse(localStorage.getItem("nasir_cars_v1") || "null") || defaultCars;
+
+    function renderCars() {
+      const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
+      const list = document.getElementById("cars-list");
+      const filtered = cars.filter(c =>
+        c.name.toLowerCase().includes(q) || c.city.toLowerCase().includes(q)
+      );
+
+      list.innerHTML = filtered.map((car) => `
+        <div class="card">
+          <div class="badges">
+            <span class="badge">${car.city}</span>
+            <span class="badge">${car.gear}</span>
+          </div>
+          <h3>${car.name}</h3>
+          <div class="muted">فیول ایوریج: ${car.fuel}</div>
+          <div class="rate-text">${car.rate || "کرایہ بذریعہ کال / واٹس ایپ"}</div>
+          <button type="button" class="btn-gold" onclick="bookCar('${car.name.replace(/'/g, "\\'")}')">
+            بکنگ کریں
+          </button>
+        </div>
+      `).join("") || '<div class="card muted">کوئی گاڑی نہیں ملی۔</div>';
     }
 
-    document.getElementById("cityFilter").addEventListener("change", renderCars);
-    document.getElementById("gearFilter").addEventListener("change", renderCars);
-    document.getElementById("searchInput").addEventListener("input", renderCars);
-    renderCars();
-  </script>
-</body>
-</html>
-Test.txt
+    function addCar() {
+      const name = document.getElementById("new-name").value.trim();
+      const city = document.getElementById("new-city").value;
+      const gear = document.getElementById("new-gear").value;
+      const fuel = document.getElementById("new-fuel").value.trim() || "مناسب ایوریج";
+      const rate = document.getElementById("new-rate").value.trim() || "کرایہ بذریعہ کال / واٹس ایپ";
+
+      if (!name) return;
+      cars.push({ name, city, gear, fuel, rate });
+      localStorage.setItem("nasir_cars_v1", JSON.stringify(cars));
+
+      document.getElementById("new-name").value = "";
+      document.getElementById("new-fuel").value = "";
+      document.getElementById("new-rate").value = "";
+    
